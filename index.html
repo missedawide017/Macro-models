@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Macroeconomics graph games</title>
+<meta name="claude:search" content="Four interactive macroeconomics games on live graphs: the Solow growth model, a small open economy (Mundell-Fleming), inflation with dynamic AD-AS, and unemployment in the labour market. Players drag curve handles and move sliders to shift curves, and an emoji on the graph shows whether the economy is in a good or bad state. Pick a game with one click and open it with a double-click.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfbf2;--sea:#bfe3ee;--ink:#13242e;--soft:#4f616b;--brown:#a8551b;--mag:#d6127e;--blue:#1d6f8f;--card:#ffffff;--line:#dbe4de;--good:#1f7a3a;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1c24;--sea:#173a4c;--ink:#e9f1ee;--soft:#a9bcc4;--brown:#e8955a;--mag:#ff62b6;--blue:#6cc3e3;--card:#112833;--line:#26434f;--good:#6fd48d;--bad:#ff7b72}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1c24;--sea:#173a4c;--ink:#e9f1ee;--soft:#a9bcc4;--brown:#e8955a;--mag:#ff62b6;--blue:#6cc3e3;--card:#112833;--line:#26434f;--good:#6fd48d;--bad:#ff7b72}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--sea)}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{max-width:64ch;margin:.7em 0 0;font-size:17px}
+</style>
+<header class="band"><div class="wrap"><h1>Macroeconomics graph games</h1><p>Four models, four graphs. Drag the handles to shift the curves and watch the face on the graph: a happy face means the economy is in good shape, a worried one means it isn't.</p></div></header>
+
+<style>
+.hint{margin:.4em 0 0;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:20px}
+.card{display:flex;flex-direction:column;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .18s,box-shadow .25s,border-color .2s,background .2s}
+.card:hover{border-color:var(--soft)}
+.card svg{width:100%;height:auto;display:block;border-radius:10px;background:var(--bg)}
+.card h3{font-size:22px;margin-top:14px}
+.card p{margin:.45em 0 0;color:var(--soft);font-size:15px}
+.card .go{margin-top:auto;padding-top:12px;font-weight:600;font-size:14px;color:var(--soft)}
+.card.lit{border-color:var(--mag);background:var(--sea);transform:translateY(-4px);box-shadow:0 0 0 4px color-mix(in srgb,var(--mag) 30%,transparent),0 0 34px color-mix(in srgb,var(--mag) 50%,transparent)}
+.card.lit .go{color:var(--mag)}
+.card.lit svg{box-shadow:0 0 0 2px var(--mag)}
+</style>
+<main id="menu" class="band"><div class="wrap"><h2>Pick a game</h2><p class="hint">Click a game once to light it up. Double-click it to play.</p><div class="cards" id="cards"></div></div></main>
+
+<style>
+#game .top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#game h2{font-size:clamp(28px,4vw,44px)}
+.intro{max-width:78ch;margin:.8em 0 0}
+.btn,.acts button,.seg button{min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--card);cursor:pointer;font-weight:600;touch-action:manipulation}
+.btn:hover,.acts button:hover,.seg button:hover{background:var(--sea)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.seg{display:flex;margin-top:14px}.seg button{flex:1}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0;border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;margin-top:20px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.plot{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px}
+#svg{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.tip{font-size:14px;color:var(--soft);margin:6px 8px 2px}
+#svg .pa{fill:var(--bg)}#svg .gr{stroke:var(--line)}#svg .ax{stroke:var(--ink);stroke-width:1.5}#svg .zl{stroke:var(--soft);stroke-width:1}
+#svg .tk{font-size:12px;fill:var(--soft)}#svg .al{font-size:13px;fill:var(--ink);font-weight:600}
+#svg .cv{stroke-width:3;stroke-linejoin:round}#svg .gh{stroke-width:1.5;opacity:.6}#svg .lb{font-size:13px;font-weight:800;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+#svg .h{cursor:grab}#svg .h:active{cursor:grabbing}#svg .hz{fill:transparent}#svg .ha{font-size:12px;font-weight:800;pointer-events:none}
+.status{display:flex;gap:14px;align-items:center;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.status.good{background:var(--card);background:color-mix(in srgb,var(--good) 14%,var(--card));border-color:var(--good)}
+.status.bad{background:var(--card);background:color-mix(in srgb,var(--bad) 14%,var(--card));border-color:var(--bad)}
+#emo{font-size:52px;line-height:1}
+.status b{font-size:19px;line-height:1.2;display:block}
+.status p{margin:.3em 0 0;font-size:15px}
+.small{font-size:14px;color:var(--soft);margin:.6em 0 0}
+.ctl{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-top:14px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--mag)}
+input[type=range]{width:100%;accent-color:var(--mag);height:32px;margin:2px 0 0}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:22px}
+.read div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.read span{display:block;font-size:13px;color:var(--soft)}.read b{font-size:22px;font-variant-numeric:tabular-nums}
+.explain{margin-top:20px;max-width:80ch}.explain h3{font-size:22px}.explain ul{padding-left:1.2em;margin:.6em 0 0}.explain li{margin:.4em 0}
+</style>
+<section id="game" class="band" hidden><div class="wrap">
+<div class="top"><button class="btn" id="back" type="button">← All games</button><h2 id="gtitle"></h2></div>
+<p class="intro" id="gintro"></p>
+<div class="grid">
+<div class="plot"><svg id="svg" role="img" aria-label="Interactive model graph"></svg><p class="tip">Drag the round handles to shift curves, or use the sliders. Dashed grey lines show where you started.</p></div>
+<aside><div class="status" id="status" aria-live="polite"><span id="emo"></span><div><b id="stitle"></b><p id="stext"></p></div></div><div id="extra"></div><div id="ctrls"></div><div class="acts"><button type="button" id="reset">Reset game</button></div></aside>
+</div>
+<div class="read" id="read"></div>
+<div class="explain"><h3>What's going on</h3><ul id="explain"></ul></div>
+</div></section>
+
+<style>
+footer{background:var(--sea);font-size:15px}
+footer p{max-width:90ch;margin:0}
+</style>
+<footer class="band"><div class="wrap"><p>Simplified classroom versions of each model, with illustrative numbers. Good-or-bad rules: Solow, steady-state consumption per worker at or above where you started. Small open economy, output within 25 of full employment. Inflation, 1–3% with output within 2 of potential. Labour market, unemployment at or below 6%.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-GB'),f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+const pc=v=>(v*100).toFixed(1)+'%';
+const sgn=v=>(v>=0?'+':'−')+Math.abs(v);
+const niceUp=v=>{if(!(v>0))return 1;const e=10**Math.floor(Math.log10(v)),m=v/e;const n=[1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(x=>m<=x+1e-9);return n*e;};
+const niceStep=v=>{const e=10**Math.floor(Math.log10(v)),m=v/e;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e;};
+const ticks=(a,b,n)=>{const st=niceStep((b-a)/n),o=[];for(let v=Math.ceil(a/st-1e-9)*st;v<=b+1e-9;v+=st)o.push(+v.toFixed(8));return o;};
+const tf=v=>Math.abs(v)>=1000?v.toLocaleString('en-GB'):String(+v.toFixed(3));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- drawing helpers ---------- */
+const pts=(fn,a,b,n=160)=>{const o=[];for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=fn(x);if(isFinite(y))o.push([x,y]);}return o;};
+const sy=v=>clamp(v,-9999,9999).toFixed(1);
+const pl=(c,arr,cls,col,dash)=>`<polyline class="${cls}" fill="none" stroke="${col}"${dash?' stroke-dasharray="6 5"':''} points="${arr.map(([x,y])=>sy(c.X(x))+','+sy(c.Y(y))).join(' ')}"/>`;
+const ln=(c,x1,y1,x2,y2,col,w=2,dash)=>`<line x1="${sy(c.X(x1))}" y1="${sy(c.Y(y1))}" x2="${sy(c.X(x2))}" y2="${sy(c.Y(y2))}" stroke="${col}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const dot=(c,x,y,col,r=6)=>`<circle cx="${sy(c.X(x))}" cy="${sy(c.Y(y))}" r="${r}" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`;
+const inside=(c,x,y)=>x>=c.sc.x0&&x<=c.sc.x1&&y>=c.sc.y0&&y<=c.sc.y1;
+const txt=(px,py,t,col,anchor='start')=>`<text class="lb" x="${px.toFixed(1)}" y="${py.toFixed(1)}" fill="${col}" text-anchor="${anchor}">${t}</text>`;
+function endLabel(c,arr,t,col){for(let i=arr.length-1;i>=0;i--){const[x,y]=arr[i];if(inside(c,x,y)){const px=c.X(x),py=c.Y(y);return txt(Math.min(px-6,c.W-c.pad.r-4),clamp(py-9,c.pad.t+14,c.H-c.pad.b-6),t,col,'end');}}return'';}
+
+/* ================= GAME 1: SOLOW ================= */
+const fk=(q,k)=>q.A*Math.max(k,0)**q.a;
+const solow={id:'solow',title:'Solow growth model',
+blurb:'Saving, population growth and technology decide how much capital each worker gets in the long run.',
+intro:'Capital per worker k is on the horizontal axis. Investment s·f(k) builds capital, and break-even investment (n+δ)k is what it takes to equip new workers and replace worn-out machines. Where they cross is the steady state k*. Goal: get steady-state consumption per worker c* above where you started. Bonus challenge: find the saving rate that makes c* as big as possible.',
+xl:'Capital per worker, k',yl:'Output and investment per worker',
+params:[
+{id:'s',label:'Saving rate s',min:.05,max:.7,step:.01,v:.2,fmt:pc},
+{id:'A',label:'Technology level A',min:.5,max:2,step:.05,v:1,fmt:f2},
+{id:'n',label:'Population growth n',min:0,max:.05,step:.005,v:.01,fmt:pc},
+{id:'d',label:'Depreciation rate δ',min:.02,max:.12,step:.005,v:.05,fmt:pc},
+{id:'a',label:'Capital share α',min:.2,max:.5,step:.01,v:.33,fmt:f2},
+{id:'k',hidden:1,min:.02,max:()=>sc.x1*.98,step:()=>sc.x1/500,v:3},
+{id:'t',hidden:1,snap:1,v:0}],
+calc(p){const g=p.n+p.d,e=1/(1-p.a),ks=(p.s*p.A/g)**e,ys=fk(p,ks),cs=(1-p.s)*ys,kg=(p.a*p.A/g)**e,cg=fk(p,kg)-g*kg,y=fk(p,p.k),dk=p.s*y-g*p.k;return{g,ks,ys,cs,kg,cg,y,dk,ratio:cs/cg};},
+scale(p,r,b,bp){const x1=niceUp(Math.max(1.5*r.ks,1.5*b.ks,1.1*p.k));return{x0:0,x1,y0:0,y1:niceUp(1.12*Math.max(fk(p,x1),fk(bp,x1)))};},
+handles(sc){const xa=.32*sc.x1,xs=.62*sc.x1,xb=.86*sc.x1;return[
+{param:'A',dir:'y',col:'var(--blue)',tip:'Drag to change technology A',pos:q=>[xa,fk(q,xa)]},
+{param:'s',dir:'y',col:'var(--brown)',tip:'Drag to change the saving rate s',pos:q=>[xs,q.s*fk(q,xs)]},
+{param:'n',dir:'y',col:'var(--mag)',tip:'Drag to change population growth n',pos:q=>[xb,(q.n+q.d)*xb]},
+{param:'k',dir:'x',col:'var(--ink)',tip:'Drag to set today’s capital per worker',pos:q=>[q.k,0]}];},
+draw(c){const{p,r,sc}=c,b=c.bp,e=sc.x1;let s='',o='';
+s+=pl(c,pts(k=>fk(b,k),0,e),'gh','var(--soft)',1)+pl(c,pts(k=>b.s*fk(b,k),0,e),'gh','var(--soft)',1)+pl(c,[[0,0],[e,(b.n+b.d)*e]],'gh','var(--soft)',1);
+const F=pts(k=>fk(p,k),0,e),S=pts(k=>p.s*fk(p,k),0,e),B=[[0,0],[e,r.g*e]];
+s+=pl(c,F,'cv','var(--blue)')+pl(c,S,'cv','var(--brown)')+pl(c,B,'cv','var(--mag)');
+if(r.ks<e){const yk=fk(p,r.ks),ik=p.s*yk;s+=ln(c,r.ks,0,r.ks,yk,'var(--soft)',1.5,'3 4')+ln(c,r.ks,ik,r.ks,yk,'var(--ink)',5)+dot(c,r.ks,ik,'var(--ink)');
+o+=txt(c.X(r.ks)+8,c.Y((ik+yk)/2)+5,'c*','var(--ink)')+txt(c.X(r.ks),c.H-c.pad.b+34,'k*','var(--ink)','middle');}
+const ky=fk(p,p.k);s+=ln(c,p.k,0,p.k,ky,'var(--ink)',1.5,'2 4')+dot(c,p.k,p.s*ky,'var(--brown)',4.5)+dot(c,p.k,r.g*p.k,'var(--mag)',4.5);
+if(Math.abs(p.k-r.ks)/r.ks>.01){const dir=r.dk>0?1:-1,x=c.X(p.k)+dir*20,y=c.Y(0)-14;o+=`<path d="M${x-dir*10} ${y-6} L${x+dir*4} ${y} L${x-dir*10} ${y+6} Z" fill="var(--ink)"/>`;}
+o+=endLabel(c,F,'f(k) = Akᵅ','var(--blue)')+endLabel(c,S,'s·f(k)','var(--brown)')+endLabel(c,B,'(n+δ)k','var(--mag)');
+return[s,o];},
+anchor(c){const k=Math.min(c.r.ks,c.sc.x1*.96);return[k,fk(c.p,k)];},
+status(p,r,b){const ch=r.cs/b.cs-1,gold=Math.abs(p.s-p.a)<.015;
+if(ch>=-.0005)return{good:1,e:gold&&ch>.005?'🤩':'😀',t:gold&&ch>.005?'Golden rule reached!':ch>.005?'Living standards are up':'Living standards are steady',x:`Steady-state consumption per worker is ${f2(r.cs)}${ch>.005?`, up ${pc(ch)} on the start (${f2(b.cs)})`:', the same as at the start'}.`};
+return{good:0,e:'😟',t:'Living standards are down',x:`Steady-state consumption per worker is ${f2(r.cs)}, down ${pc(-ch)} on the start (${f2(b.cs)}).`};},
+read(p,r){return[['Steady-state capital k*',f2(r.ks)],['Steady-state output y*',f2(r.ys)],['Steady-state consumption c*',f2(r.cs)],['Golden-rule saving rate',pc(p.a)],['Capital per worker today',f2(p.k)],['Year',String(p.t)]];},
+explain(p,r){const L=[];
+if(Math.abs(p.k-r.ks)/r.ks<=.01)L.push('The economy is at its steady state: investment exactly covers break-even investment, so capital per worker has stopped changing.');
+else if(r.dk>0)L.push(`Investment s·f(k) is above break-even investment (n+δ)k, so capital per worker is rising towards k* = ${f2(r.ks)}. Press Run time to watch it get there.`);
+else L.push(`Investment s·f(k) is below break-even investment (n+δ)k, so capital per worker is falling towards k* = ${f2(r.ks)}. Press Run time to watch it get there.`);
+if(Math.abs(p.s-p.a)<.015)L.push('The saving rate equals the capital share α. That is the golden rule, which gives the highest possible steady-state consumption.');
+else if(p.s<p.a)L.push(`The saving rate is below the golden-rule level (s = α = ${f2(p.a)}). Saving more would raise steady-state consumption, though people would have to consume less while capital builds up.`);
+else L.push(`The saving rate is above the golden-rule level (s = α = ${f2(p.a)}). The economy is over-saving: saving less would raise consumption both now and in the long run.`);
+L.push('Higher saving or technology shifts s·f(k) up and raises k*. Faster population growth or depreciation makes the break-even line steeper and lowers k*.');
+L.push('These changes move the level of output per worker, not its long-run growth rate. In the Solow model only ongoing technological progress keeps living standards rising.');
+return L;},
+extra:`<div class="acts"><button type="button" data-act="run" id="runbtn">▶ Run time</button><button type="button" data-act="quake">Disaster: half the capital destroyed</button></div>`,
+act(a){if(a==='run'){running?stopRun():startRun();}if(a==='quake'){P.k=V.k=Math.max(.02,P.k/2);}},
+sync(){const b=$('runbtn');if(b)b.textContent=running?'❚❚ Pause':'▶ Run time';}};
+
+/* ================= GAME 2: SMALL OPEN ECONOMY ================= */
+const Aof=q=>50-.75*q.T+q.i0-20*q.r+q.G+q.x0;
+const isE=(q,Y)=>Math.exp((Aof(q)-Y/4)/150);
+const soe={id:'open-economy',title:'Small open economy',
+blurb:'Mundell–Fleming: fiscal and monetary policy under floating and fixed exchange rates.',
+intro:'This is the Mundell–Fleming model. Capital moves freely, so the country’s interest rate has to equal the world rate r*. Output Y is on the horizontal axis and the real exchange rate ε is on the vertical (a higher ε means a stronger currency). Prices are fixed in the short run. Goal: keep output at full employment (1,000) whatever shocks hit.',
+xl:'Output, Y',yl:'Real exchange rate, ε',
+params:[
+{id:'G',label:'Government spending G',min:150,max:250,step:5,v:200,fmt:f0},
+{id:'T',label:'Taxes T',min:150,max:250,step:5,v:200,fmt:f0},
+{id:'M',label:'Money supply M',min:300,max:500,step:5,v:400,fmt:f0,when:q=>!q.fix},
+{id:'eb',label:'Fixed exchange rate ē',min:.6,max:1.6,step:.01,v:1,fmt:f2,when:q=>!!q.fix},
+{id:'r',label:'World interest rate r*',min:3,max:7,step:.25,v:5,fmt:v=>v.toFixed(2)+'%'},
+{id:'x0',hidden:1,min:-60,max:60,v:0},{id:'i0',hidden:1,min:190,max:310,v:250},{id:'fix',hidden:1,snap:1,v:0}],
+calc(p){const A=Aof(p);let Y,e,M;if(!p.fix){M=p.M;Y=2*M+40*p.r;e=Math.exp((A-Y/4)/150);}else{e=p.eb;Y=4*(A-150*Math.log(e));M=.5*Y-20*p.r;}
+return{A,Y,e,M,C:50+.75*(Y-p.T),I:p.i0-20*p.r,NX:p.x0-150*Math.log(e),gap:Y-1000};},
+scale(p,r){return{x0:Math.max(0,Math.min(700,Math.floor((r.Y-200)/100)*100)),x1:Math.max(1300,Math.ceil((r.Y+200)/100)*100),y0:0,y1:Math.max(2,Math.ceil(r.e*1.4*2)/2)};},
+handles(sc){const eh=sc.y1*.78,yl=sc.y1*.92,xf=sc.x0+.9*(sc.x1-sc.x0);return[
+{param:'G',dir:'x',col:'var(--brown)',tip:'Drag to change government spending (shifts IS*)',pos:q=>[4*(Aof(q)-150*Math.log(eh)),eh]},
+{param:'M',dir:'x',col:'var(--blue)',tip:'Drag to change the money supply (shifts LM*)',when:q=>!q.fix,pos:q=>[2*q.M+40*q.r,yl]},
+{param:'eb',dir:'y',col:'var(--mag)',tip:'Drag to devalue or revalue the fixed rate',when:q=>!!q.fix,pos:q=>[xf,q.eb]}];},
+draw(c){const{p,r,sc}=c,b=c.bp;let s='',o='';
+s+=ln(c,1000,0,1000,sc.y1,'var(--good)',2,'8 6');
+s+=pl(c,pts(Y=>isE(b,Y),sc.x0,sc.x1),'gh','var(--soft)',1)+ln(c,1000,0,1000,sc.y1,'var(--soft)',1.5,'6 5');
+const IS=pts(Y=>isE(p,Y),sc.x0,sc.x1);s+=pl(c,IS,'cv','var(--brown)');
+s+=ln(c,r.Y,0,r.Y,sc.y1,'var(--blue)',3);
+if(p.fix){s+=ln(c,sc.x0,p.eb,sc.x1,p.eb,'var(--mag)',3);o+=txt(c.W-c.pad.r-6,c.Y(p.eb)-8,'Fixed ē','var(--mag)','end');}
+s+=dot(c,r.Y,r.e,'var(--ink)',7);
+o+=txt(c.X(1000)+6,c.pad.t+16,'Full employment','var(--good)')+txt(c.X(r.Y)-6,c.pad.t+34,p.fix?'LM* (M adjusts)':'LM*','var(--blue)','end')+endLabel(c,IS,'IS*','var(--brown)');
+return[s,o];},
+anchor(c){return[c.r.Y,c.r.e];},
+status(p,r){const g=r.gap;if(Math.abs(g)<=25)return{good:1,e:'😀',t:'Output at full employment',x:`Output is ${f0(r.Y)}, right where it should be.`};
+if(g<0)return{good:0,e:'😟',t:'Recession',x:`Output is ${f0(r.Y)}, which is ${f0(-g)} below full employment. Jobs are being lost.`};
+return{good:0,e:'🥵',t:'Overheating',x:`Output is ${f0(r.Y)}, which is ${f0(g)} above full employment. Prices will start rising.`};},
+read(p,r){return[['Output Y',f0(r.Y)],['Exchange rate ε',f2(r.e)],['Net exports NX',Math.round(r.NX)===0?'0':(r.NX>0?'+':'−')+f0(Math.abs(r.NX))],['Consumption C',f0(r.C)],['Investment I',f0(r.I)],[p.fix?'Money supply (set by peg)':'Money supply M',f0(Math.max(0,r.M))]];},
+explain(p,r){const L=[];
+if(!p.fix)L.push(`Floating exchange rate: output is pinned by LM* at ${f0(r.Y)}. Fiscal policy and trade or investment shocks shift IS*, but they only move the exchange rate (IS* right means the currency appreciates and net exports fall by the same amount). The money supply and the world interest rate are what move output.`);
+else L.push(`Fixed exchange rate: the central bank buys or sells its own currency to hold ε at ${f2(p.eb)}, so the money supply has to follow (it is now ${f0(Math.max(0,r.M))}). Fiscal policy and devaluing or revaluing ē do move output, but monetary policy can’t be used on its own.`);
+const de=r.e-1;if(Math.abs(de)>.005)L.push(`The currency has ${de>0?'appreciated':'depreciated'} (ε = ${f2(r.e)} against 1.00 at the start), which makes exports ${de>0?'dearer':'cheaper'} for foreigners and imports ${de>0?'cheaper':'dearer'} at home.`);
+L.push(Math.abs(r.NX)<.5?'Trade is balanced (net exports are about zero).':r.NX>0?`Net exports are +${f0(r.NX)}: a trade surplus.`:`Net exports are −${f0(-r.NX)}: a trade deficit.`);
+if(Math.abs(p.r-5)>.01)L.push(`The world interest rate is ${p.r.toFixed(2)}% (it started at 5%). A higher r* cuts investment, so IS* shifts left, and cuts money demand, so LM* shifts right. A lower r* does the opposite.`);
+if(p.x0||p.i0!==250)L.push(`Active shocks: ${[p.x0?`exports ${sgn(p.x0)}`:'',p.i0!==250?`investment ${sgn(p.i0-250)}`:''].filter(Boolean).join(', ')}.`);
+return L;},
+extra:`<div class="seg" role="group" aria-label="Exchange rate regime"><button type="button" data-act="float" id="rgf">Floating rate</button><button type="button" data-act="fixed" id="rgx">Fixed rate</button></div>
+<div class="acts"><button type="button" data-act="frec">Foreign recession (exports −30)</button><button type="button" data-act="fboom">Export boom (+30)</button><button type="button" data-act="islump">Investment slump (−30)</button><button type="button" data-act="iboom">Investment boom (+30)</button></div>`,
+act(a){const r=soe.calc(P);
+if(a==='fixed'&&!P.fix){P.eb=clamp(r.e,.6,1.6);P.fix=V.fix=1;V.eb=P.eb;}
+if(a==='float'&&P.fix){P.M=clamp(r.M,300,500);P.fix=V.fix=0;V.M=P.M;}
+if(a==='frec')P.x0=clamp(P.x0-30,-60,60);if(a==='fboom')P.x0=clamp(P.x0+30,-60,60);
+if(a==='islump')P.i0=clamp(P.i0-30,190,310);if(a==='iboom')P.i0=clamp(P.i0+30,190,310);},
+sync(){$('rgf')?.setAttribute('aria-pressed',String(!P.fix));$('rgx')?.setAttribute('aria-pressed',String(!!P.fix));}};
+
+/* ================= GAME 3: INFLATION ================= */
+const adPi=(q,Y)=>2+2*(q.dd-q.st-(Y-100));
+const asPi=(q,Y)=>q.pe+q.u+.25*(Y-100);
+const infl={id:'inflation',title:'Inflation',
+blurb:'Dynamic AD–AS: demand shocks, oil shocks, expectations and the central bank.',
+intro:'This is dynamic AD–AS. Output is on the horizontal axis (potential output = 100) and inflation on the vertical. AD slopes down because the central bank raises the real interest rate when inflation rises. Short-run AS sits at expected inflation πᵉ plus any supply shock. Press Next year and people update their expectations to last year’s inflation. Goal: keep inflation inside the 1–3% target band with output at potential.',
+xl:'Output, Y (potential = 100)',yl:'Inflation, π (%)',
+params:[
+{id:'dd',label:'Demand shock (spending, confidence)',min:-10,max:10,step:.5,v:0,fmt:v=>sgn(v)},
+{id:'st',label:'Monetary policy stance (pp above Taylor rule)',min:-4,max:4,step:.25,v:0,fmt:v=>sgn(v)},
+{id:'u',label:'Supply shock (oil, food prices)',min:-3,max:6,step:.25,v:0,fmt:v=>sgn(v)},
+{id:'pe',label:'Expected inflation πᵉ',min:0,max:15,step:.1,v:2,fmt:v=>v.toFixed(1)+'%'},
+{id:'t',hidden:1,snap:1,v:0}],
+calc(p){const pi=(p.pe+p.u+.25*(p.dd-p.st)+.25)/1.125,Y=100+p.dd-p.st-.5*(pi-2),i=pi+2+.5*(pi-2)+p.st;return{pi,Y,i,rr:i-pi,gap:Y-100};},
+scale(p,r){return{x0:Math.min(85,Math.floor((r.Y-6)/5)*5),x1:Math.max(115,Math.ceil((r.Y+6)/5)*5),y0:Math.min(-2,Math.floor((r.pi-3)/2)*2),y1:Math.max(8,Math.ceil((r.pi+3)/2)*2)};},
+handles(sc){const ph=sc.y1-.12*(sc.y1-sc.y0),xa=sc.x0+.86*(sc.x1-sc.x0);return[
+{param:'dd',dir:'x',col:'var(--brown)',tip:'Drag to shift aggregate demand',pos:q=>[100+q.dd-q.st-(ph-2)/2,ph]},
+{param:'u',dir:'y',col:'var(--blue)',tip:'Drag to add a supply shock (shifts SRAS)',pos:q=>[xa,asPi(q,xa)]}];},
+draw(c){const{p,r,sc}=c,b=c.bp;let s='',o='';
+s+=`<rect x="${c.pad.l}" y="${sy(c.Y(3))}" width="${c.W-c.pad.l-c.pad.r}" height="${sy(c.Y(1)-c.Y(3))}" fill="var(--good)" opacity=".14"/>`;
+if(sc.y0<0)s+=ln(c,sc.x0,0,sc.x1,0,'var(--soft)',1);
+s+=ln(c,100,sc.y0,100,sc.y1,'var(--ink)',2,'8 6');
+s+=pl(c,pts(Y=>adPi(b,Y),sc.x0,sc.x1),'gh','var(--soft)',1)+pl(c,pts(Y=>asPi(b,Y),sc.x0,sc.x1),'gh','var(--soft)',1);
+const AD=pts(Y=>adPi(p,Y),sc.x0,sc.x1),AS=pts(Y=>asPi(p,Y),sc.x0,sc.x1);
+s+=pl(c,AD,'cv','var(--brown)')+pl(c,AS,'cv','var(--blue)')+dot(c,r.Y,r.pi,'var(--ink)',7);
+o+=txt(c.pad.l+6,c.Y(1)-6,'Target 1–3%','var(--good)')+txt(c.X(100)+6,c.pad.t+16,'LRAS','var(--ink)')+endLabel(c,AD,'AD','var(--brown)')+endLabel(c,AS,'SRAS','var(--blue)');
+return[s,o];},
+anchor(c){return[c.r.Y,c.r.pi];},
+status(p,r){const hi=r.pi>3,lo=r.pi<1,gapBad=Math.abs(r.gap)>2;
+if(!hi&&!lo&&!gapBad)return{good:1,e:'😀',t:'On target',x:`Inflation is ${f1(r.pi)}% and output is at potential.`};
+if(hi&&r.gap<-2)return{good:0,e:'😩',t:'Stagflation',x:`Inflation is ${f1(r.pi)}% and output is ${f1(-r.gap)} below potential at the same time.`};
+if(hi)return{good:0,e:'😰',t:'Inflation too high',x:`Inflation is ${f1(r.pi)}%, above the 1–3% target band.`};
+if(lo)return{good:0,e:'🥶',t:r.pi<0?'Deflation':'Inflation too low',x:`Inflation is ${f1(r.pi)}%, below the 1–3% target band.${r.gap<-2?` Output is also ${f1(-r.gap)} below potential.`:''}`};
+return{good:0,e:'😟',t:r.gap<0?'Recession':'Economy overheating',x:`Inflation is ${f1(r.pi)}%, but output is ${f1(Math.abs(r.gap))} ${r.gap<0?'below':'above'} potential.`};},
+read(p,r){return[['Inflation π',f1(r.pi)+'%'],['Output Y',f1(r.Y)],['Output gap',(r.gap>=0?'+':'−')+f1(Math.abs(r.gap))],['Policy interest rate',f1(r.i)+'%'],['Real interest rate',f1(r.rr)+'%'],['Year',String(p.t)]];},
+explain(p,r){const L=[],d=r.pi-p.pe;
+if(Math.abs(d)>.05)L.push(`Inflation (${f1(r.pi)}%) is ${d>0?'above':'below'} what people expected (${f1(p.pe)}%). Press Next year: expectations catch up and SRAS shifts ${d>0?'up':'down'}.`);
+else L.push('Inflation equals expected inflation, so expectations, and SRAS, won’t move next year.');
+if(p.u>0)L.push('The supply shock pushes SRAS up, giving higher inflation and lower output at the same time (stagflation). Supply shocks fade by half each year.');
+if(p.u<0)L.push('A favourable supply shock (cheaper oil, say) shifts SRAS down: lower inflation and higher output. It fades by half each year.');
+L.push(`The central bank follows a Taylor rule, so the policy rate is ${f1(r.i)}% and the real rate is ${f1(r.rr)}%. Tighter policy (a higher stance) shifts AD left: lower inflation, but lower output in the short run.`);
+if(Math.abs(p.dd)>.01)L.push(`The demand shock is shifting AD ${p.dd>0?'right':'left'}. If it lasts, output drifts back to potential over the years but inflation settles ${p.dd>0?'higher':'lower'}, unless the central bank changes its stance.`);
+L.push('In the long run output returns to potential (the LRAS line). Only inflation is left changed.');
+return L;},
+extra:`<div class="acts"><button type="button" data-act="next">Next year →</button><button type="button" data-act="oil">Oil price shock</button><button type="button" data-act="boom">Spending boom</button></div>`,
+act(a){if(a==='next'){const r=infl.calc(P);P.pe=clamp(Math.round(r.pi*10)/10,0,15);P.u=Math.abs(P.u)<.375?0:Math.round(P.u*.5/.25)*.25;P.t++;V.t=P.t;}
+if(a==='oil')P.u=clamp(P.u+3,-3,6);if(a==='boom')P.dd=clamp(P.dd+5,-10,10);},
+sync(){}};
+
+/* ================= GAME 4: LABOUR MARKET ================= */
+const lab={id:'labour',title:'Unemployment and the labour market',
+blurb:'Labour demand, labour supply, minimum wages and the natural rate of unemployment.',
+intro:'Real wage W/P is on the vertical axis and workers (millions) on the horizontal. Firms’ labour demand LD slopes down, and households’ labour supply LS slopes up. A minimum wage above the market wage creates structural unemployment, and job search adds frictional unemployment: the natural rate is u = s/(s+f), where s is the share of workers losing a job each month and f is the share of job-seekers finding one. Goal: keep unemployment at or below 6%.',
+xl:'Workers (millions)',yl:'Real wage, W/P',
+params:[
+{id:'p',label:'Labour productivity (shifts LD)',min:.7,max:1.3,step:.01,v:1,fmt:f2},
+{id:'lf',label:'Size of labour force (shifts LS)',min:.8,max:1.2,step:.01,v:1,fmt:f2},
+{id:'wm',label:'Minimum wage',min:0,max:45,step:.5,v:15,fmt:f1},
+{id:'s',label:'Job separation rate s (per month)',min:.5,max:3,step:.1,v:1,fmt:v=>v.toFixed(1)+'%'},
+{id:'f',label:'Job finding rate f (per month)',min:5,max:50,step:1,v:20,fmt:v=>v+'%'}],
+calc(p){const Le=p.lf*(30+75*p.p)/(1+.75*p.p*p.lf),we=p.p*(50-.5*Le),bind=p.wm>we+1e-9;
+let w=we,Ld=Le,Ls=Le;if(bind){w=p.wm;Ld=Math.max(0,100-2*p.wm/p.p);Ls=p.lf*(30+1.5*p.wm);}
+const us=bind?(Ls-Ld)/Ls:0,uf=p.s/(p.s+p.f),u=us+(1-us)*uf;return{Le,we,bind,w,Ld,Ls,us,uf,u,emp:Ld*(1-uf)};},
+scale(){return{x0:0,x1:130,y0:0,y1:70};},
+handles(){return[
+{param:'p',dir:'y',col:'var(--brown)',tip:'Drag to change productivity (shifts LD)',pos:q=>[30,q.p*35]},
+{param:'lf',dir:'x',col:'var(--blue)',tip:'Drag to change the labour force (shifts LS)',pos:q=>[q.lf*97.5,45]},
+{param:'wm',dir:'y',col:'var(--mag)',tip:'Drag to set the minimum wage',pos:q=>[122,q.wm]}];},
+draw(c){const{p,r,sc}=c,b=c.bp;let s='',o='';
+const ld=q=>pts(L=>q.p*(50-.5*L),0,100),ls=q=>pts(w=>q.lf*(30+1.5*w),0,sc.y1).map(([w,L])=>[L,w]);
+s+=pl(c,ld(b),'gh','var(--soft)',1)+pl(c,ls(b),'gh','var(--soft)',1);
+const LD=ld(p),LS=ls(p);s+=pl(c,LD,'cv','var(--brown)')+pl(c,LS,'cv','var(--blue)');
+s+=ln(c,0,p.wm,sc.x1,p.wm,'var(--mag)',r.bind?3:2,r.bind?'':'6 5');
+if(r.bind){s+=ln(c,r.Ld,p.wm,r.Ls,p.wm,'var(--bad)',9)+dot(c,r.Ls,p.wm,'var(--blue)',5)+dot(c,r.Ld,p.wm,'var(--ink)',7);
+o+=txt((c.X(r.Ld)+c.X(r.Ls))/2,c.Y(p.wm)+24,'Unemployed','var(--bad)','middle');}
+else s+=ln(c,r.Le,0,r.Le,r.we,'var(--soft)',1.5,'3 4')+dot(c,r.Le,r.we,'var(--ink)',7);
+o+=txt(c.X(0)+6,c.Y(p.wm)-8,r.bind?'Minimum wage (binding)':'Minimum wage (not binding)','var(--mag)')+endLabel(c,LD,'LD','var(--brown)')+endLabel(c,LS,'LS','var(--blue)');
+return[s,o];},
+anchor(c){return c.r.bind?[c.r.Ld,c.p.wm]:[c.r.Le,c.r.we];},
+status(p,r){if(r.u<=.06)return{good:1,e:'😀',t:'Low unemployment',x:`Unemployment is about ${pc(r.u)}, at or below the 6% goal.`};
+return{good:0,e:'😟',t:'High unemployment',x:`Unemployment is about ${pc(r.u)}: ${pc(r.us)} structural and ${pc(r.uf)} frictional.`};},
+read(p,r){return[['Real wage',f1(r.w)],['Jobs offered (LD)',f1(r.Ld)+'m'],['Labour force (LS)',f1(r.Ls)+'m'],['Structural unemployment',pc(r.us)],['Natural rate s/(s+f)',pc(r.uf)],['Total unemployment',pc(r.u)]];},
+explain(p,r){const L=[];
+if(r.bind)L.push(`The minimum wage (${f1(p.wm)}) is above the market-clearing wage (${f1(r.we)}). Firms only want ${f1(r.Ld)} million workers but ${f1(r.Ls)} million want jobs at that wage, so ${f1(r.Ls-r.Ld)} million are left in structural unemployment.`);
+else L.push(`The minimum wage (${f1(p.wm)}) is below the market-clearing wage (${f1(r.we)}), so it doesn’t bite: the market clears with ${f1(r.Le)} million in work.`);
+L.push(`Frictional unemployment comes from people moving between jobs. The natural rate is s/(s+f) = ${p.s.toFixed(1)}/(${p.s.toFixed(1)}+${p.f}) = ${pc(r.uf)}. Faster job matching (higher f) or fewer job losses (lower s) bring it down.`);
+if(Math.abs(p.p-1)>.005)L.push(`Productivity is ${p.p>1?'higher':'lower'} than at the start, so labour demand has shifted ${p.p>1?'right: real wages and employment rise':'left: real wages and employment fall'}.${r.bind?' With a minimum wage in place, this also changes how many jobs are lost to it.':''}`);
+if(Math.abs(p.lf-1)>.005)L.push(`The labour force is ${p.lf>1?'bigger':'smaller'} than at the start, so labour supply has shifted ${p.lf>1?'right: the market wage falls and employment rises':'left: the market wage rises and employment falls'}.`);
+return L;},
+extra:`<div class="acts"><button type="button" data-act="minw">High minimum wage (24)</button><button type="button" data-act="tech">Tech boom (productivity +15%)</button><button type="button" data-act="match">Job-matching app (f +10)</button></div>`,
+act(a){if(a==='minw')P.wm=24;if(a==='tech')P.p=clamp(+(P.p+.15).toFixed(2),.7,1.3);if(a==='match')P.f=clamp(P.f+10,5,50);},
+sync(){}};
+
+const GAMES=[solow,soe,infl,lab];
+const previews={
+'solow':`<path d="M20 104 C40 40 100 26 190 18" stroke="var(--blue)"/><path d="M20 104 C40 74 100 64 190 58" stroke="var(--brown)"/><path d="M20 104 L190 30" stroke="var(--mag)"/><circle cx="128" cy="57" r="5" fill="var(--ink)"/>`,
+'open-economy':`<path d="M30 22 C70 70 120 90 190 98" stroke="var(--brown)"/><path d="M104 14 V106" stroke="var(--blue)"/><path d="M20 66 H190" stroke="var(--mag)" stroke-dasharray="6 5"/><circle cx="104" cy="77" r="5" fill="var(--ink)"/>`,
+'inflation':`<rect x="20" y="58" width="172" height="16" fill="var(--good)" opacity=".18" stroke="none"/><path d="M40 14 L170 104" stroke="var(--brown)"/><path d="M20 96 L190 40" stroke="var(--blue)"/><circle cx="106" cy="68" r="5" fill="var(--ink)"/>`,
+'labour':`<path d="M20 18 L180 104" stroke="var(--brown)"/><path d="M40 104 L190 18" stroke="var(--blue)"/><path d="M20 44 H190" stroke="var(--mag)"/><path d="M72 44 H145" stroke="var(--bad)" stroke-width="7"/><circle cx="72" cy="44" r="5" fill="var(--ink)"/>`};
+$('cards').innerHTML=GAMES.map(g=>`<button type="button" class="card" data-id="${g.id}"><svg viewBox="0 0 200 120" aria-hidden="true"><g fill="none" stroke-width="3.5" stroke-linecap="round"><path d="M20 10 V106 H192" stroke="var(--ink)" stroke-width="2"/>${previews[g.id]}</g></svg><h3>${g.title}</h3><p>${g.blurb}</p><span class="go">Click to select</span></button>`).join('');
+
+/* ---------- engine ---------- */
+let cur=null,P=null,V=null,base=null,bp=null,sc={x0:0,x1:1,y0:0,y1:1},X=v=>v,Y=v=>v,drag=null,raf=0,running=false,runT=0,saved={},sel=null,lastT=0,hs=[];
+const svg=$('svg');
+const defaults=g=>Object.fromEntries(g.params.map(q=>[q.id,q.v]));
+const pv=(v,c)=>typeof v==='function'?v(c):v;
+
+function open(id){const g=GAMES.find(x=>x.id===id);if(!g)return;stopRun();cur=g;bp=defaults(g);base=g.calc(bp);P=saved[id]||(saved[id]={...bp});V={...P};
+$('gtitle').textContent=g.title;$('gintro').textContent=g.intro;$('extra').innerHTML=g.extra;
+$('ctrls').innerHTML=g.params.filter(q=>!q.hidden).map(q=>`<div class="row" data-row="${q.id}"><label class="ctl" for="p-${g.id}-${q.id}"><span>${q.label}</span><output id="o-${q.id}"></output></label><input type="range" id="p-${g.id}-${q.id}" data-p="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}"></div>`).join('');
+$('menu').hidden=true;$('game').hidden=false;document.title=g.title+' · Macroeconomics graph games';window.scrollTo(0,0);sync();render();}
+function showMenu(){stopRun();cur=null;$('game').hidden=true;$('menu').hidden=false;document.title='Macroeconomics graph games';if(sel)document.querySelector(`.card[data-id="${sel}"]`)?.focus();}
+
+function sync(){if(!cur)return;for(const q of cur.params){if(q.hidden)continue;const i=$(`p-${cur.id}-${q.id}`);i.value=P[q.id];$('o-'+q.id).textContent=q.fmt(P[q.id]);
+const row=document.querySelector(`[data-row="${q.id}"]`);if(row)row.hidden=q.when?!q.when(P):false;}cur.sync();}
+
+function kick(){if(!raf)raf=requestAnimationFrame(tick);}
+function tick(){raf=0;let moving=false;const sn=new Set(cur.params.filter(q=>q.snap).map(q=>q.id));
+for(const k in P){const d=P[k]-V[k];if(reduce||drag||sn.has(k)||Math.abs(d)<1e-5*(Math.abs(P[k])+1))V[k]=P[k];else{V[k]+=d*.2;moving=true;}}
+render();if(moving)kick();}
+
+function render(){if(!cur)return;const W=Math.max(280,svg.clientWidth||600),H=Math.round(clamp(W*.7,300,520));
+const r=cur.calc(V);if(!drag)sc=cur.scale(V,r,base,bp);
+const pad={l:58,r:16,t:16,b:52},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+X=v=>pad.l+(v-sc.x0)/(sc.x1-sc.x0)*pw;Y=v=>pad.t+ph-(v-sc.y0)/(sc.y1-sc.y0)*ph;
+const c={p:V,r,sc,X,Y,W,H,pad,bp,base};
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+let s=`<defs><clipPath id="cp"><rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}"/></clipPath></defs><rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" class="pa"/>`;
+ticks(sc.x0,sc.x1,W<480?4:6).forEach(v=>s+=`<line class="gr" x1="${X(v)}" x2="${X(v)}" y1="${pad.t}" y2="${pad.t+ph}"/><text class="tk" x="${X(v)}" y="${pad.t+ph+18}" text-anchor="middle">${tf(v)}</text>`);
+ticks(sc.y0,sc.y1,5).forEach(v=>s+=`<line class="gr" x1="${pad.l}" x2="${pad.l+pw}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${pad.l-8}" y="${Y(v)+4}" text-anchor="end">${tf(v)}</text>`);
+s+=`<line class="ax" x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${pad.t+ph}"/><line class="ax" x1="${pad.l}" x2="${pad.l+pw}" y1="${pad.t+ph}" y2="${pad.t+ph}"/>`;
+s+=`<text class="al" x="${pad.l+pw/2}" y="${H-6}" text-anchor="middle">${cur.xl}</text><text class="al" transform="translate(15 ${pad.t+ph/2}) rotate(-90)" text-anchor="middle">${cur.yl}</text>`;
+const[inn,out]=cur.draw(c);s+=`<g clip-path="url(#cp)">${inn}</g>${out}`;
+const st=cur.status(V,r,base),[ax,ay]=cur.anchor(c);
+if(inside(c,ax,ay)){const ex=clamp(X(ax)+26,pad.l+18,pad.l+pw-18),ey=clamp(Y(ay)-20,pad.t+24,pad.t+ph-6);s+=`<text x="${ex.toFixed(1)}" y="${ey.toFixed(1)}" font-size="30" text-anchor="middle">${st.e}</text>`;}
+hs=cur.handles(sc).filter(h=>!h.when||h.when(V));
+hs.forEach((h,i)=>{const[hx,hy]=h.pos(V);if(!inside(c,hx,hy))return;s+=`<g class="h" data-h="${i}" transform="translate(${X(hx).toFixed(1)} ${Y(hy).toFixed(1)})"><title>${h.tip}</title><circle r="22" class="hz"/><circle r="11" fill="var(--card)" stroke="${h.col}" stroke-width="3"/><text y="4" text-anchor="middle" class="ha" fill="${h.col}">${h.dir==='x'?'↔':'↕'}</text></g>`;});
+svg.innerHTML=s;
+const so=cur.status(P,cur.calc(P),base);
+$('status').className='status '+(so.good?'good':'bad');$('emo').textContent=so.e;$('stitle').textContent=so.t;$('stext').textContent=so.x;
+const rp=cur.calc(P);$('read').innerHTML=cur.read(P,rp).map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+$('explain').innerHTML=cur.explain(P,rp).map(t=>`<li>${t}</li>`).join('');}
+
+function setParam(id,v){P[id]=v;sync();kick();}
+$('ctrls').addEventListener('input',e=>{const k=e.target.dataset.p;if(k)setParam(k,+e.target.value);});
+$('extra').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!cur)return;cur.act(b.dataset.act);sync();kick();});
+$('reset').addEventListener('click',()=>{if(!cur)return;stopRun();saved[cur.id]=P={...bp};Object.assign(V,P);sync();render();});
+$('back').addEventListener('click',()=>{location.hash='';});
+
+/* drag handles */
+function onMove(e){const b=svg.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,q=cur.params.find(x=>x.id===drag.param);
+const lo=pv(q.min),hi=pv(q.max),step=pv(q.step);let best=P[drag.param],bd=Infinity;
+for(let v=lo;v<=hi+step*.01;v+=step){const[hx,hy]=drag.pos({...P,[drag.param]:v});const d=drag.dir==='x'?Math.abs(X(hx)-px):Math.abs(Y(hy)-py);if(d<bd){bd=d;best=v;}}
+best=+clamp(Math.round((best-lo)/step)*step+lo,lo,hi).toFixed(6);P[drag.param]=V[drag.param]=best;sync();render();}
+svg.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-h]');if(!t||!cur)return;e.preventDefault();drag=hs[+t.dataset.h];try{svg.setPointerCapture(e.pointerId);}catch(_){}onMove(e);});
+svg.addEventListener('pointermove',e=>{if(drag)onMove(e);});
+const endDrag=()=>{if(!drag)return;drag=null;kick();};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+/* solow time */
+function startRun(){if(cur!==solow)return;running=true;solow.sync();step();}
+function stopRun(){running=false;clearTimeout(runT);if(cur===solow)solow.sync();}
+function step(){if(!running||cur!==solow)return;const r=solow.calc(P);P.k=Math.max(.02,P.k+r.dk);V.k=P.k;P.t++;V.t=P.t;
+const r2=solow.calc(P);render();if(Math.abs(P.k-r2.ks)<.002*r2.ks||P.t>=500){stopRun();return;}runT=setTimeout(step,reduce?20:70);}
+
+/* menu: click lights up, double-click enters */
+function select(id){sel=id;document.querySelectorAll('.card').forEach(c=>{const on=c.dataset.id===id;c.classList.toggle('lit',on);c.setAttribute('aria-pressed',String(on));c.querySelector('.go').textContent=on?'Double-click to play':'Click to select';});}
+$('cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id,now=performance.now();
+if(e.detail===0)return;
+if(sel===id&&now-lastT<500){lastT=0;location.hash=id;return;}select(id);lastT=now;});
+$('cards').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const id=c.dataset.id;if(sel===id)location.hash=id;else select(id);});
+
+function route(){const id=location.hash.slice(1);if(GAMES.some(g=>g.id===id)){select(id);open(id);}else showMenu();}
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{if(cur)render();});ro.observe(svg);
+function start(data){if(data&&data.saved)saved=data.saved;if(data&&data.sel)select(data.sel);route();}
+window.claude?.hot?.snapshot?.(()=>({saved,sel}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>
